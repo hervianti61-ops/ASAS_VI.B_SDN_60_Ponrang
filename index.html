@@ -289,16 +289,7 @@ console.error(err);
 }
     async function kirimKeSpreadsheet(r){
 
-try{
-
-await fetch(
-"https://script.google.com/macros/s/AKfycbzPw49rYkp1ttqqFM2Y6kYVCpLo9DJu4CovKuxhPdFHTj2cKxXpo6MWJx86DKFIBg41/exec",
-{
-method:"POST",
-headers:{
-"Content-Type":"application/json"
-},
-body:JSON.stringify({
+const data = {
 
 nama:r.nama,
 nisn:r.nisn,
@@ -320,6 +311,19 @@ r.nilai >= r.kkm
 predikat:pred(r.nilai),
 
 durasi:fmt(r.used)
+
+};
+
+fetch(
+"https://script.google.com/macros/s/AKfycbzPw49rYkp1ttqqFM2Y6kYVCpLo9DJu4CovKuxhPdFHTj2cKxXpo6MWJx86DKFIBg41/exec",
+{
+method:"POST",
+body:JSON.stringify(data),
+mode:"no-cors"
+}
+);
+
+}
 
 })
 }
