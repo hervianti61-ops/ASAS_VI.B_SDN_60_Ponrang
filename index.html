@@ -110,7 +110,11 @@ function finish(auto){
   const used=Math.min(Math.round((Date.now()-E.start)/1000),E.dur*60);
   const r=calc({rid:Date.now(),nama:E.nama,nisn:E.nisn,mapel:E.mapel,tgl:new Date().toLocaleString("id-ID"),used,dur:E.dur,kkm:cfg.kkm,auto,
     det:qq.map((x,i)=>({...score(x,E.a[x.id]),no:i+1,soal:x.soal,tipe:x.tipe,rubrik:x.rubrik,key:keyTxt(x)}))});
-  R.push(r);LS.s("res",R);E=null;try{localStorage.removeItem("exam")}catch(e){}open=r.rid;S.back=null;S.v="result";render()}
+  kirimKeSpreadsheet(r);
+
+R.push(r);
+LS.s("res",R);
+E=null;try{localStorage.removeItem("exam")}catch(e){}open=r.rid;S.back=null;S.v="result";render()}
 const keyTxt=x=>x.tipe==="pg"?x.kunci:x.tipe==="pgk"?x.kunci.join(", "):x.kunci&&x.pernyataan?x.kunci.map(k=>k?(x.tipe==="bs"?"B":"S"):(x.tipe==="bs"?"S":"TS")).join(", "):x.konsep?x.konsep.map(g=>g[0]).join(" + "):"Rubrik guru";
 /* ===== ANALYSIS ===== */
 function grp(r,k){const m={};r.det.forEach(x=>{const g=m[x[k]]=m[x[k]]||{c:0,b:0,e:0,mx:0};g.c++;g.b+=x.st==="benar"?1:0;g.e+=x.e;g.mx+=x.mx});
@@ -238,6 +242,98 @@ function saveBank(){try{const b=JSON.parse(bk.value);if(!Array.isArray(b))throw 
 function resetBank(){bank=DEF;try{localStorage.removeItem("bank")}catch(e){}render()}
 function xls(L){const h="<table border=1><tr><th>Nama</th><th>NISN</th><th>Mapel</th><th>Benar</th><th>Salah</th><th>Kosong</th><th>Nilai</th><th>Predikat</th><th>Ketuntasan</th><th>Status</th><th>Waktu</th><th>Tanggal</th></tr>"+L.map(calc).map(r=>`<tr><td>${esc(r.nama)}</td><td>'${esc(r.nisn)}</td><td>${r.mapel}</td><td>${r.B}</td><td>${r.S}</td><td>${r.K}</td><td>${r.nilai}</td><td>${pred(r.nilai)}</td><td>${r.nilai>=r.kkm?"Tuntas":"Belum Tuntas"}</td><td>${r.stat}</td><td>${fmt(r.used)}</td><td>${r.tgl}</td></tr>`).join("")+"</table>";
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+h],{type:"application/vnd.ms-excel"}));a.download="hasil-asesmen.xls";a.click()}
+    async function kirimKeSpreadsheet(r){
+
+try{
+
+await fetch(
+"https://script.google.com/macros/s/AKfycbzPw49rYkp1ttqqFM2Y6kYVCpLo9DJu4CovKuxhPdFHTj2cKxXpo6MWJx86DKFIBg41/exec",
+{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+
+nama:r.nama,
+nisn:r.nisn,
+mapel:r.mapel,
+
+nilai:r.nilai,
+
+benar:r.B,
+salah:r.S,
+kosong:r.K,
+
+status:
+r.nilai >= r.kkm
+?
+"Tuntas"
+:
+"Belum Tuntas",
+
+predikat:pred(r.nilai),
+
+durasi:fmt(r.used)
+
+})
+}
+);
+
+}catch(err){
+
+console.error(err);
+
+}
+
+}
+    async function kirimKeSpreadsheet(r){
+
+try{
+
+await fetch(
+"https://script.google.com/macros/s/AKfycbzPw49rYkp1ttqqFM2Y6kYVCpLo9DJu4CovKuxhPdFHTj2cKxXpo6MWJx86DKFIBg41/exec",
+{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+
+nama:r.nama,
+nisn:r.nisn,
+mapel:r.mapel,
+
+nilai:r.nilai,
+
+benar:r.B,
+salah:r.S,
+kosong:r.K,
+
+status:
+r.nilai >= r.kkm
+?
+"Tuntas"
+:
+"Belum Tuntas",
+
+predikat:pred(r.nilai),
+
+durasi:fmt(r.used)
+
+})
+}
+);
+
+console.log("Data terkirim");
+
+}catch(err){
+
+console.error(err);
+
+}
+
+}
 /* ===== INIT ===== */
 if(E&&Date.now()>E.start+E.dur*60000){S.v="exam";render()}else if(E){S.mapel=E.mapel;S.v="exam";render()}else render();
 </script>
