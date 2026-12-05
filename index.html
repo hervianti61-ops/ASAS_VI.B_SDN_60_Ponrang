@@ -245,26 +245,42 @@ function xls(L){const h="<table border=1><tr><th>Nama</th><th>NISN</th><th>Mapel
    function kirimKeSpreadsheet(r){
 
   // =====================
+  // DETAIL SOAL
+  // =====================
+
+  const detail = r.det.map(item => ({
+    nomor : item.no,
+    indikator : item.ind,
+    tp : item.tp,
+    jawaban : item.ans,
+    kunci : item.key,
+    status : item.st,
+    skor : item.e,
+    maksimal : item.mx
+  }));
+
+
+  // =====================
   // ANALISIS PER TP
   // =====================
 
   const tpMap = {};
 
-  r.det.forEach(item => {
+  detail.forEach(item => {
 
     if(!tpMap[item.tp]){
 
       tpMap[item.tp] = {
 
-        namaTP: item.tp,
+        namaTP : item.tp,
 
-        jumlahSoal: 0,
+        jumlahSoal : 0,
 
-        benar: 0,
+        benar : 0,
 
-        skor: 0,
+        skor : 0,
 
-        maksimal: 0
+        maksimal : 0
 
       };
 
@@ -272,11 +288,11 @@ function xls(L){const h="<table border=1><tr><th>Nama</th><th>NISN</th><th>Mapel
 
     tpMap[item.tp].jumlahSoal++;
 
-    tpMap[item.tp].skor += item.e;
+    tpMap[item.tp].skor += item.skor;
 
-    tpMap[item.tp].maksimal += item.mx;
+    tpMap[item.tp].maksimal += item.maksimal;
 
-    if(item.st === "benar"){
+    if(item.status === "benar"){
 
       tpMap[item.tp].benar++;
 
@@ -284,17 +300,18 @@ function xls(L){const h="<table border=1><tr><th>Nama</th><th>NISN</th><th>Mapel
 
   });
 
+
   const analisisTP =
     Object.values(tpMap).map(tp => {
 
       const persentase =
-        tp.maksimal
-          ?
-          Math.round(
-            (tp.skor / tp.maksimal) * 100
-          )
-          :
-          0;
+        tp.maksimal > 0
+        ?
+        Math.round(
+          (tp.skor / tp.maksimal) * 100
+        )
+        :
+        0;
 
       let kategori = "";
 
@@ -304,17 +321,13 @@ function xls(L){const h="<table border=1><tr><th>Nama</th><th>NISN</th><th>Mapel
           "Sangat Dikuasai";
 
       }
-      else if(
-        persentase >= 70
-      ){
+      else if(persentase >= 70){
 
         kategori =
           "Dikuasai";
 
       }
-      else if(
-        persentase >= 55
-      ){
+      else if(persentase >= 55){
 
         kategori =
           "Cukup Dikuasai";
@@ -329,88 +342,74 @@ function xls(L){const h="<table border=1><tr><th>Nama</th><th>NISN</th><th>Mapel
 
       return {
 
-        ...tp,
+        namaTP : tp.namaTP,
 
-        persentase,
+        jumlahSoal : tp.jumlahSoal,
 
-        kategori
+        benar : tp.benar,
+
+        skor : tp.skor,
+
+        maksimal : tp.maksimal,
+
+        persentase : persentase,
+
+        kategori : kategori
 
       };
 
     });
 
-  // =====================
-  // DETAIL SOAL
-  // =====================
-
-  const detail =
-    r.det.map(item => ({
-
-      nomor:item.no,
-
-      indikator:item.ind,
-
-      tp:item.tp,
-
-      jawaban:item.ans,
-
-      kunci:item.key,
-
-      status:item.st,
-
-      skor:item.e
-
-    }));
 
   // =====================
   // DATA UTAMA
   // =====================
 
-  const data = {
+  const payload = {
 
-    nama:r.nama,
+    nama : r.nama,
 
-    nisn:r.nisn,
+    nisn : r.nisn,
 
-    mapel:r.mapel,
+    mapel : r.mapel,
 
-    nilai:r.nilai,
+    nilai : r.nilai,
 
-    benar:r.B,
+    benar : r.B,
 
-    salah:r.S,
+    salah : r.S,
 
-    kosong:r.K,
+    kosong : r.K,
 
-    status:
+    status :
       r.nilai >= r.kkm
       ?
       "Tuntas"
       :
       "Belum Tuntas",
 
-    predikat:
+    predikat :
       pred(r.nilai),
 
-    durasi:
+    durasi :
       fmt(r.used),
 
-    detail:
+    detail : detail,
 
-      detail,
-
-    analisisTP:
-
-      analisisTP
+    analisisTP : analisisTP
 
   };
+
 
   fetch(
     "https://script.google.com/macros/s/AKfycbzPw49rYkp1ttqqFM2Y6kYVCpLo9DJu4CovKuxhPdFHTj2cKxXpo6MWJx86DKFIBg41/exec",
     {
       method:"POST",
       mode:"no-cors",
-      body:JSON.stringify(data)
+      headers:{
+        "Content-Type":"text/plain;charset=utf-8"
+      },
+      body:JSON.stringify(payload)
     }
   );
 
