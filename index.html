@@ -244,52 +244,175 @@ function xls(L){const h="<table border=1><tr><th>Nama</th><th>NISN</th><th>Mapel
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+h],{type:"application/vnd.ms-excel"}));a.download="hasil-asesmen.xls";a.click()}
    function kirimKeSpreadsheet(r){
 
-const data = {
+  // =====================
+  // ANALISIS PER TP
+  // =====================
 
-nama:r.nama,
-nisn:r.nisn,
-mapel:r.mapel,
+  const tpMap = {};
 
-nilai:r.nilai,
+  r.det.forEach(item => {
 
-benar:r.B,
-salah:r.S,
-kosong:r.K,
+    if(!tpMap[item.tp]){
 
-status:
-r.nilai >= r.kkm
-?
-"Tuntas"
-:
-"Belum Tuntas",
+      tpMap[item.tp] = {
 
-predikat:pred(r.nilai),
+        namaTP: item.tp,
 
-durasi:fmt(r.used)
+        jumlahSoal: 0,
 
-};
+        benar: 0,
 
-fetch(
-"https://script.google.com/macros/s/AKfycbzPw49rYkp1ttqqFM2Y6kYVCpLo9DJu4CovKuxhPdFHTj2cKxXpo6MWJx86DKFIBg41/exec",
-{
-method:"POST",
-mode:"no-cors",
-headers:{
-"Content-Type":"text/plain;charset=utf-8"
-},
-body:JSON.stringify(data)
-}
-)
-.then(()=>{
+        skor: 0,
 
-console.log("Data berhasil dikirim");
+        maksimal: 0
 
-})
-.catch(err=>{
+      };
 
-console.error(err);
+    }
 
-});
+    tpMap[item.tp].jumlahSoal++;
+
+    tpMap[item.tp].skor += item.e;
+
+    tpMap[item.tp].maksimal += item.mx;
+
+    if(item.st === "benar"){
+
+      tpMap[item.tp].benar++;
+
+    }
+
+  });
+
+  const analisisTP =
+    Object.values(tpMap).map(tp => {
+
+      const persentase =
+        tp.maksimal
+          ?
+          Math.round(
+            (tp.skor / tp.maksimal) * 100
+          )
+          :
+          0;
+
+      let kategori = "";
+
+      if(persentase >= 85){
+
+        kategori =
+          "Sangat Dikuasai";
+
+      }
+      else if(
+        persentase >= 70
+      ){
+
+        kategori =
+          "Dikuasai";
+
+      }
+      else if(
+        persentase >= 55
+      ){
+
+        kategori =
+          "Cukup Dikuasai";
+
+      }
+      else{
+
+        kategori =
+          "Belum Dikuasai";
+
+      }
+
+      return {
+
+        ...tp,
+
+        persentase,
+
+        kategori
+
+      };
+
+    });
+
+  // =====================
+  // DETAIL SOAL
+  // =====================
+
+  const detail =
+    r.det.map(item => ({
+
+      nomor:item.no,
+
+      indikator:item.ind,
+
+      tp:item.tp,
+
+      jawaban:item.ans,
+
+      kunci:item.key,
+
+      status:item.st,
+
+      skor:item.e
+
+    }));
+
+  // =====================
+  // DATA UTAMA
+  // =====================
+
+  const data = {
+
+    nama:r.nama,
+
+    nisn:r.nisn,
+
+    mapel:r.mapel,
+
+    nilai:r.nilai,
+
+    benar:r.B,
+
+    salah:r.S,
+
+    kosong:r.K,
+
+    status:
+      r.nilai >= r.kkm
+      ?
+      "Tuntas"
+      :
+      "Belum Tuntas",
+
+    predikat:
+      pred(r.nilai),
+
+    durasi:
+      fmt(r.used),
+
+    detail:
+
+      detail,
+
+    analisisTP:
+
+      analisisTP
+
+  };
+
+  fetch(
+    "https://script.google.com/macros/s/AKfycbzPw49rYkp1ttqqFM2Y6kYVCpLo9DJu4CovKuxhPdFHTj2cKxXpo6MWJx86DKFIBg41/exec",
+    {
+      method:"POST",
+      mode:"no-cors",
+      body:JSON.stringify(data)
+    }
+  );
 
 }
 /* ===== INIT ===== */
