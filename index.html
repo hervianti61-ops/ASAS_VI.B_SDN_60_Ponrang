@@ -242,52 +242,7 @@ function saveBank(){try{const b=JSON.parse(bk.value);if(!Array.isArray(b))throw 
 function resetBank(){bank=DEF;try{localStorage.removeItem("bank")}catch(e){}render()}
 function xls(L){const h="<table border=1><tr><th>Nama</th><th>NISN</th><th>Mapel</th><th>Benar</th><th>Salah</th><th>Kosong</th><th>Nilai</th><th>Predikat</th><th>Ketuntasan</th><th>Status</th><th>Waktu</th><th>Tanggal</th></tr>"+L.map(calc).map(r=>`<tr><td>${esc(r.nama)}</td><td>'${esc(r.nisn)}</td><td>${r.mapel}</td><td>${r.B}</td><td>${r.S}</td><td>${r.K}</td><td>${r.nilai}</td><td>${pred(r.nilai)}</td><td>${r.nilai>=r.kkm?"Tuntas":"Belum Tuntas"}</td><td>${r.stat}</td><td>${fmt(r.used)}</td><td>${r.tgl}</td></tr>`).join("")+"</table>";
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+h],{type:"application/vnd.ms-excel"}));a.download="hasil-asesmen.xls";a.click()}
-    async function kirimKeSpreadsheet(r){
-
-try{
-
-await fetch(
-"https://script.google.com/macros/s/AKfycbzPw49rYkp1ttqqFM2Y6kYVCpLo9DJu4CovKuxhPdFHTj2cKxXpo6MWJx86DKFIBg41/exec",
-{
-method:"POST",
-headers:{
-"Content-Type":"application/json"
-},
-body:JSON.stringify({
-
-nama:r.nama,
-nisn:r.nisn,
-mapel:r.mapel,
-
-nilai:r.nilai,
-
-benar:r.B,
-salah:r.S,
-kosong:r.K,
-
-status:
-r.nilai >= r.kkm
-?
-"Tuntas"
-:
-"Belum Tuntas",
-
-predikat:pred(r.nilai),
-
-durasi:fmt(r.used)
-
-})
-}
-);
-
-}catch(err){
-
-console.error(err);
-
-}
-
-}
-    async function kirimKeSpreadsheet(r){
+   function kirimKeSpreadsheet(r){
 
 const data = {
 
@@ -318,24 +273,23 @@ fetch(
 "https://script.google.com/macros/s/AKfycbzPw49rYkp1ttqqFM2Y6kYVCpLo9DJu4CovKuxhPdFHTj2cKxXpo6MWJx86DKFIBg41/exec",
 {
 method:"POST",
-body:JSON.stringify(data),
-mode:"no-cors"
+mode:"no-cors",
+headers:{
+"Content-Type":"text/plain;charset=utf-8"
+},
+body:JSON.stringify(data)
 }
-);
+)
+.then(()=>{
 
-}
+console.log("Data berhasil dikirim");
 
 })
-}
-);
-
-console.log("Data terkirim");
-
-}catch(err){
+.catch(err=>{
 
 console.error(err);
 
-}
+});
 
 }
 /* ===== INIT ===== */
