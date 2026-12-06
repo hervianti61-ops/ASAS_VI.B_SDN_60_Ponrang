@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Asesmen Sumatif Akhir Semester Ganjil – Kelas VI.B SDN 60 Ponrang</title>
+<title>Asesmen Sumatif Akhir Semester Ganjil – Kelas VI (Enam) SDN 60 Ponrang</title>
 <style>
 :root{--r:#d62839;--b:#1d4ed8;--g:#16a34a;--bg:#f3f6fb;--c:#fff;--t:#1b2433;--m:#64748b;--bd:#e2e8f0;--n:#cbd5e1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f172a;--c:#1e293b;--t:#e5edf7;--m:#94a3b8;--bd:#334155;--n:#475569;color-scheme:dark}}
@@ -44,7 +44,7 @@ table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{padding:7px 8px
 "use strict";
 /* ===== STORAGE & CONFIG ===== */
 const LS={g:(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const SCH={n:"SDN 60 PONRANG",y:"2026/2027",t:"ASESMEN SUMATIF AKHIR SEMESTER GANJIL – KELAS VI.B",pin:"Guru260190"};
+const SCH={n:"SDN 60 PONRANG",y:"2026/2027",t:"ASESMEN SUMATIF AKHIR SEMESTER GANJIL – KELAS VI (ENAM)",pin:"Guru260190"};
 const M=[["Pendidikan Agama","🕌","601"],["PPKn","🇮🇩","6012"],["Bahasa Indonesia","📖","6023"],["Bahasa Inggris","🇬🇧","6056"],["Matematika","➗","6034"],["IPAS","🌏","6045"],["SBdP","🎨","6067"],["PJOK","⚽","6078"]];
 const TYPES={pg:"Pilihan Ganda",pgk:"Pilihan Ganda Kompleks",bs:"Benar atau Salah",st:"Sesuai atau Tidak Sesuai",us:"Uraian Singkat",up:"Uraian Panjang"};
 /* ===== BANK SOAL (JSON) ===== */
@@ -133,7 +133,7 @@ function upLogo(i){const f=i.files[0];if(!f)return;if(f.size>1500000){er.textCon
 function resetLogo(){try{localStorage.removeItem("logo")}catch(e){}render()}
 function render(){clearInterval(tmr);const v=V[S.v];App.innerHTML=v();if(v.after)v.after()}
 const V={};
-V.home=()=>`<div class="hero">${LG(96)}<h2>${SCH.n}</h2><p>Tahun Pelajaran ${SCH.y}</p><h1>ASESMEN AKHIR SEMESTER GANJIL</h1><p>Kelas VI.B</p><div class="row" style="justify-content:center;margin-top:18px"><button class="btn w" onclick="${E?"resume()":"go('mapel')"}">${E?"Lanjutkan Ujian":"Mulai Ujian"}</button><button class="btn o" style="color:#fff;border-color:#fff8" onclick="go('guru')">Dashboard Guru</button></div></div>`;
+V.home=()=>`<div class="hero">${LG(96)}<h2>${SCH.n}</h2><p>Tahun Pelajaran ${SCH.y}</p><h1>ASESMEN AKHIR SEMESTER GANJIL</h1><p>Kelas VI (Enam)</p><div class="row" style="justify-content:center;margin-top:18px"><button class="btn w" onclick="${E?"resume()":"go('mapel')"}">${E?"Lanjutkan Ujian":"Mulai Ujian"}</button><button class="btn o" style="color:#fff;border-color:#fff8" onclick="go('guru')">Dashboard Guru</button></div></div>`;
 V.mapel=()=>`<h2>Pilih Mata Pelajaran</h2>${S.msg?`<div class="card" style="border-color:var(--r)">🔒 ${esc(S.msg)}</div>`:""}<div class="grid">${M.map(([n,ic])=>`<div class="card mp" onclick="pickM('${n}')"><div class="ic">${ic}</div><h3>${n}</h3><div class="tag">${qs(n).length} soal</div> <div class="tag">⏱ ${dur(n)} menit</div><div style="margin-top:8px"><span class="tag" style="background:${jad(n).ok?"#16a34a33":"#d6283933"}">${jad(n).ok?"🟢":"🔒"} ${jad(n).txt}</span></div></div>`).join("")}</div><button class="btn o" onclick="go('home')">← Beranda</button>`;
 V.login=()=>`<div class="card narrow"><h2>Login Peserta</h2><span class="tag">${S.mapel}</span><label>Nama Lengkap</label><input id="nm" value="${esc(S.f?.nm)}"><label>NISN</label><input id="ns" inputmode="numeric" value="${esc(S.f?.ns)}"><label>Token</label><input id="tk" inputmode="numeric"><div class="err" id="er"></div><div class="row"><button class="btn o" onclick="go('mapel')">Kembali</button><button class="btn g" onclick="doLogin()">Masuk Ujian</button></div></div>`;
 V.confirm=()=>{const u=S.user;return`<div class="card narrow"><h2>Konfirmasi Data</h2><table><tr><th>Nama</th><td>${esc(u.nm)}</td></tr><tr><th>NISN</th><td>${esc(u.ns)}</td></tr><tr><th>Mata Pelajaran</th><td>${S.mapel}</td></tr><tr><th>Jumlah Soal</th><td>${qs(S.mapel).length}</td></tr><tr><th>Durasi</th><td>${dur(S.mapel)} menit</td></tr></table><h4>Petunjuk Ujian</h4><div style="white-space:pre-line">${esc(petunjuk())}</div><div class="row" style="margin-top:14px"><button class="btn o" onclick="go('login')">Kembali</button><button class="btn g" onclick="startExam()">Mulai Ujian</button></div></div>`};
