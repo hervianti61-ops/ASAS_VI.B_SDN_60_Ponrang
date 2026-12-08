@@ -42,6 +42,8 @@ table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{padding:7px 8px
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 "use strict";
+    const SYNC_URL =
+"https://script.google.com/macros/s/AKfycbzqAn2Y0DJI673Ioxx9XbnD3VWdbRc8sXFfcjjpGZVc1udIIh2yFKtOSWqYi6x4h8ZBsw/exec";
 /* ===== STORAGE & CONFIG ===== */
 const LS={g:(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const SCH={n:"SDN 60 PONRANG",y:"2026/2027",t:"ASESMEN SUMATIF AKHIR SEMESTER GANJIL – KELAS VI (ENAM)",pin:"Guru260190"};
@@ -242,7 +244,64 @@ function impSis(inp){const f=inp.files[0];if(!f)return;if(!window.XLSX)return sM
  const m=document.getElementById("sim").value;if(m==="ganti")SIS=[];ok.forEach(s=>{const x=SIS.find(z=>z.nisn===s.nisn);if(x)x.nama=s.nama;else SIS.push(s)});svS();render();sMsg(ok.length+" siswa diproses. Total: "+SIS.length+"."+(bad.length?" Baris dilewati: "+bad.slice(0,10).join(", "):""),1)}catch(e){sMsg("File tidak dapat dibaca.")}};rd.readAsArrayBuffer(f)}
 function tplSis(){if(!window.XLSX)return;const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([["nama","nisn"],["Contoh Nama Siswa","0123456789"]]),"Daftar Siswa");XLSX.writeFile(wb,"template-daftar-siswa.xlsx")}
 function delRes(id){const b=document.getElementById("dl"+id);if(b.dataset.s){R=R.filter(r=>r.rid!==id);LS.s("res",R);render()}else{b.dataset.s=1;b.textContent="Yakin? Klik lagi";setTimeout(()=>{if(b.isConnected){b.dataset.s="";b.textContent="Hapus"}},4000)}}
-function saveCfg(){cfg.kkm=+kkm.value||70;cfg.rule=rule.value;cfg.petunjuk=ptj.value.trim();cfg.jadwal={};document.querySelectorAll("[data-j]").forEach(i=>{const[m,k]=i.dataset.j.split("|");(cfg.jadwal[m]=cfg.jadwal[m]||{})[k]=i.value});document.querySelectorAll("[data-d]").forEach(i=>cfg.dur[i.dataset.d]=+i.value||60);LS.s("cfg",cfg);alert("Tersimpan.")}
+async function saveCfg(){
+
+ cfg.kkm=+kkm.value||70;
+ cfg.rule=rule.value;
+ cfg.petunjuk=ptj.value.trim();
+
+ cfg.jadwal={};
+
+ document.querySelectorAll("[data-j]")
+ .forEach(i=>{
+
+   const [m,k]=
+   i.dataset.j.split("|");
+
+   (
+     cfg.jadwal[m]
+     =
+     cfg.jadwal[m]
+     || {}
+   )[k]=i.value;
+
+ });
+
+ document
+ .querySelectorAll("[data-d]")
+ .forEach(i=>{
+
+   cfg.dur[
+      i.dataset.d
+   ] =
+   +i.value||60;
+
+ });
+
+ LS.s("cfg",cfg);
+
+ try{
+
+   await fetch(
+     "https://script.google.com/macros/s/AKfycbzqAn2Y0DJI673Ioxx9XbnD3VWdbRc8sXFfcjjpGZVc1udIIh2yFKtOSWqYi6x4h8ZBsw/exec",
+     {
+       method:"POST",
+       body:JSON.stringify({
+         type:"cfg",
+         cfg:cfg
+       })
+     }
+   );
+
+ }catch(e){
+
+   console.log(e);
+
+ }
+
+ alert("Pengaturan tersimpan");
+
+}
 function saveBank(){try{const b=JSON.parse(bk.value);if(!Array.isArray(b))throw 0;bank=b;LS.s("bank",b);LS.s("bankv",BV);alert("Bank soal tersimpan: "+b.length+" soal.")}catch(e){er.textContent="Format JSON tidak valid."}}
 function resetBank(){bank=DEF;try{localStorage.removeItem("bank")}catch(e){}render()}
 function xls(L){const h="<table border=1><tr><th>Nama</th><th>NISN</th><th>Mapel</th><th>Benar</th><th>Salah</th><th>Kosong</th><th>Nilai</th><th>Predikat</th><th>Ketuntasan</th><th>Status</th><th>Waktu</th><th>Tanggal</th></tr>"+L.map(calc).map(r=>`<tr><td>${esc(r.nama)}</td><td>'${esc(r.nisn)}</td><td>${r.mapel}</td><td>${r.B}</td><td>${r.S}</td><td>${r.K}</td><td>${r.nilai}</td><td>${pred(r.nilai)}</td><td>${r.nilai>=r.kkm?"Tuntas":"Belum Tuntas"}</td><td>${r.stat}</td><td>${fmt(r.used)}</td><td>${r.tgl}</td></tr>`).join("")+"</table>";
