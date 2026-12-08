@@ -80,7 +80,7 @@ q("PJOK","Atletik","Mengenal nomor lari","Mudah","pg","Lari jarak pendek disebut
 /* ===== STATE ===== */
 const App=document.getElementById("app");
 const cfg=LS.g("cfg",{kkm:70,rule:"parsial",dur:{}});
-const BV="2026-12-07b";
+const BV="2026-12-08a";
 let bank=((LS.g("bankv","")===BV&&LS.g("bank",null))||DEF).map(x=>/^IP[AS]$/.test(x.mapel)?{...x,mapel:"IPAS"}:x);
 let S={v:"home",mapel:null,user:null,tab:"hasil",fm:"Semua"};
 let E=LS.g("exam",null),tmr=null,R=LS.g("res",[]),open=null,pinOK=false;
